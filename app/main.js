@@ -1,4 +1,4 @@
-// WhatsGnome companion app: hosts WhatsApp Web and serves the D-Bus bridge
+// WhatsApp companion app: hosts WhatsApp Web and serves the D-Bus bridge
 // the Shell extension talks to. Run: gjs -m app/main.js [--background]
 import Adw from 'gi://Adw?version=1';
 import Gio from 'gi://Gio';
@@ -26,8 +26,8 @@ function settingsOrNull(schemaId, path = null) {
 }
 import {WhatsAppWindow} from './window.js';
 
-const WhatsGnomeApp = GObject.registerClass(
-class WhatsGnomeApp extends Adw.Application {
+const WhatsAppApp = GObject.registerClass(
+class WhatsAppApp extends Adw.Application {
     constructor() {
         super({application_id: APP_ID, flags: Gio.ApplicationFlags.DEFAULT_FLAGS});
         this._background = false;
@@ -114,7 +114,7 @@ class WhatsGnomeApp extends Adw.Application {
         const reply = (invocation, promise) => promise
             .then(ok => invocation.return_value(new GLib.Variant('(b)', [Boolean(ok)])))
             .catch(e => {
-                console.warn(`whatsgnome: ${e.message}`);
+                console.warn(`whatsapp: ${e.message}`);
                 invocation.return_value(new GLib.Variant('(b)', [false]));
             });
         return {
@@ -215,7 +215,7 @@ class WhatsGnomeApp extends Adw.Application {
             this._sound = GSound ? new GSound.Context() : null;
             this._sound?.init(null);
         } catch (e) {
-            console.warn(`whatsgnome: no notification sound: ${e.message}`);
+            console.warn(`whatsapp: no notification sound: ${e.message}`);
             this._sound = null;
         }
         const slug = APP_ID.toLowerCase().replaceAll('.', '-');
@@ -245,7 +245,7 @@ class WhatsGnomeApp extends Adw.Application {
                 [GSound.ATTR_EVENT_DESCRIPTION]: 'New WhatsApp message',
             }, null);
         } catch (e) {
-            console.warn(`whatsgnome: cannot play sound: ${e.message}`);
+            console.warn(`whatsapp: cannot play sound: ${e.message}`);
         }
     }
 
@@ -271,5 +271,5 @@ class WhatsGnomeApp extends Adw.Application {
     }
 });
 
-const app = new WhatsGnomeApp();
+const app = new WhatsAppApp();
 System.exit(await app.runAsync([System.programInvocationName, ...ARGV]));

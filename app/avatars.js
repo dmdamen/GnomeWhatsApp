@@ -54,7 +54,7 @@ export class AvatarCache {
                 this._onUpdate();
             } catch (e) {
                 this._failed.add(key);
-                console.warn(`whatsgnome: avatar download failed: ${e.message}`);
+                console.warn(`whatsapp: avatar download failed: ${e.message}`);
             }
         });
     }
@@ -72,7 +72,7 @@ export class AvatarCache {
                     dir.get_child(info.get_name()).delete(null);
             }
         } catch (e) {
-            console.warn(`whatsgnome: cannot prune avatars: ${e.message}`);
+            console.warn(`whatsapp: cannot prune avatars: ${e.message}`);
         }
     }
 }

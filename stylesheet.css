@@ -1,10 +1,10 @@
-.whatsgnome-offline .whatsgnome-icon { opacity: 0.5; }
+.whatsapp-offline .whatsapp-icon { opacity: 0.5; }
 /* Room on the right for the badge to sit over the icon's corner. */
-.whatsgnome-badged .whatsgnome-icon { margin-right: 10px; }
+.whatsapp-badged .whatsapp-icon { margin-right: 10px; }
 
 /* Positioned by the BinLayout in extension.js. No negative margins: St treats
    them as unsigned and the badge ends up billions of pixels wide. */
-.whatsgnome-badge {
+.whatsapp-badge {
     background-color: #25d366;
     color: #ffffff;
     border-radius: 999px;
@@ -16,18 +16,18 @@
     text-align: center;
 }
 
-.whatsgnome-avatar {
+.whatsapp-avatar {
     width: 28px;
     height: 28px;
     border-radius: 99px;
     background-size: cover;
 }
-.whatsgnome-avatar-default { background-color: rgba(255, 255, 255, 0.12); }
-.whatsgnome-avatar-icon { icon-size: 18px; color: rgba(255, 255, 255, 0.7); }
+.whatsapp-avatar-default { background-color: rgba(255, 255, 255, 0.12); }
+.whatsapp-avatar-icon { icon-size: 18px; color: rgba(255, 255, 255, 0.7); }
 
-.whatsgnome-status { font-weight: bold; }
-.whatsgnome-preview { color: #9a9996; font-size: 0.9em; max-width: 320px; }
-.whatsgnome-unread { font-weight: bold; }
-.whatsgnome-muted { opacity: 0.7; }
-.whatsgnome-reply { min-width: 280px; }
-.whatsgnome-reply-status { font-size: 0.85em; color: #9a9996; }
+.whatsapp-status { font-weight: bold; }
+.whatsapp-preview { color: #9a9996; font-size: 0.9em; max-width: 320px; }
+.whatsapp-unread { font-weight: bold; }
+.whatsapp-muted { opacity: 0.7; }
+.whatsapp-reply { min-width: 280px; }
+.whatsapp-reply-status { font-size: 0.85em; color: #9a9996; }

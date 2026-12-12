@@ -50,12 +50,12 @@ const PanelPress = GObject.registerClass({
 // A round profile photo, as GNOME's own user avatars do it: a background image
 // clipped by border-radius. Chats without a photo get a person icon.
 function avatarWidget(path) {
-    const bin = new St.Bin({style_class: 'whatsgnome-avatar', y_align: Clutter.ActorAlign.CENTER});
+    const bin = new St.Bin({style_class: 'whatsapp-avatar', y_align: Clutter.ActorAlign.CENTER});
     if (path) {
         bin.style = `background-image: url("${path.replace(/["\\]/g, '\\$&')}");`;
     } else {
-        bin.add_style_class_name('whatsgnome-avatar-default');
-        bin.child = new St.Icon({icon_name: 'avatar-default-symbolic', style_class: 'whatsgnome-avatar-icon'});
+        bin.add_style_class_name('whatsapp-avatar-default');
+        bin.child = new St.Icon({icon_name: 'avatar-default-symbolic', style_class: 'whatsapp-avatar-icon'});
     }
     return bin;
 }
@@ -65,8 +65,8 @@ class ReplyItem extends PopupMenu.PopupBaseMenuItem {
     _init(onSend) {
         super._init({reactive: false, can_focus: false});
         const box = vbox({x_expand: true});
-        this.entry = new St.Entry({hint_text: 'Reply…', can_focus: true, x_expand: true, style_class: 'whatsgnome-reply'});
-        this._status = new St.Label({style_class: 'whatsgnome-reply-status', visible: false});
+        this.entry = new St.Entry({hint_text: 'Reply…', can_focus: true, x_expand: true, style_class: 'whatsapp-reply'});
+        this._status = new St.Label({style_class: 'whatsapp-reply-status', visible: false});
         box.add_child(this.entry);
         box.add_child(this._status);
         this.add_child(box);
@@ -96,7 +96,7 @@ class ReplyItem extends PopupMenu.PopupBaseMenuItem {
 const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
     _init(ext) {
-        super._init(0.5, 'WhatsGnome');
+        super._init(0.5, 'WhatsApp');
         this._ext = ext;
         this._vm = null;
         this._dirty = false;
@@ -105,16 +105,16 @@ class Indicator extends PanelMenu.Button {
         // BinLayout: St reads negative CSS margins as unsigned, which made the
         // badge ~4 billion px wide and broke the whole panel's layout.
         const box = new St.Widget({
-            style_class: 'whatsgnome-icon-box',
+            style_class: 'whatsapp-icon-box',
             layout_manager: new Clutter.BinLayout(),
             y_align: Clutter.ActorAlign.CENTER,
         });
         this._icon = new St.Icon({
-            gicon: Gio.FileIcon.new(ext.dir.resolve_relative_path('icons/whatsgnome-symbolic.svg')),
-            style_class: 'system-status-icon whatsgnome-icon',
+            gicon: Gio.FileIcon.new(ext.dir.resolve_relative_path('icons/whatsapp-symbolic.svg')),
+            style_class: 'system-status-icon whatsapp-icon',
         });
         this._badge = new St.Label({
-            style_class: 'whatsgnome-badge',
+            style_class: 'whatsapp-badge',
             x_align: Clutter.ActorAlign.END,
             y_align: Clutter.ActorAlign.START,
             visible: false,
@@ -184,13 +184,13 @@ class Indicator extends PanelMenu.Button {
         this._badge.text = vm.badge;
         this._badge.visible = Boolean(vm.badge);
         if (vm.badge)
-            this.add_style_class_name('whatsgnome-badged');
+            this.add_style_class_name('whatsapp-badged');
         else
-            this.remove_style_class_name('whatsgnome-badged');
+            this.remove_style_class_name('whatsapp-badged');
         if (vm.running)
-            this.remove_style_class_name('whatsgnome-offline');
+            this.remove_style_class_name('whatsapp-offline');
         else
-            this.add_style_class_name('whatsgnome-offline');
+            this.add_style_class_name('whatsapp-offline');
         // Rebuilding destroys a reply entry the user may be typing in.
         if (this.menu.isOpen)
             this._dirty = true;
@@ -206,7 +206,7 @@ class Indicator extends PanelMenu.Button {
             return;
 
         const status = new PopupMenu.PopupMenuItem(vm.status, {reactive: false});
-        status.label.add_style_class_name('whatsgnome-status');
+        status.label.add_style_class_name('whatsapp-status');
         this.menu.addMenuItem(status);
 
         if (vm.chats.length)
@@ -227,13 +227,13 @@ class Indicator extends PanelMenu.Button {
         const item = new PopupMenu.PopupSubMenuMenuItem(chat.label, true);
         item.replace_child(item.icon, avatarWidget(chat.avatar));
         if (chat.unread)
-            item.label.add_style_class_name('whatsgnome-unread');
+            item.label.add_style_class_name('whatsapp-unread');
         if (chat.muted)
-            item.add_style_class_name('whatsgnome-muted');
+            item.add_style_class_name('whatsapp-muted');
 
         if (chat.preview) {
             const preview = new PopupMenu.PopupMenuItem(chat.preview, {reactive: false});
-            preview.label.add_style_class_name('whatsgnome-preview');
+            preview.label.add_style_class_name('whatsapp-preview');
             preview.label.clutter_text.line_wrap = true;
             item.menu.addMenuItem(preview);
         }
@@ -251,7 +251,7 @@ class Indicator extends PanelMenu.Button {
     }
 });
 
-export default class WhatsGnomeExtension extends Extension {
+export default class WhatsAppExtension extends Extension {
     enable() {
         this._proxy = null;
         this._cancellable = new Gio.Cancellable();
@@ -301,7 +301,7 @@ export default class WhatsGnomeExtension extends Extension {
             this._propsId = proxy.connect('g-properties-changed', () => this._refresh());
         } catch (e) {
             if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                console.warn(`WhatsGnome: cannot connect to app: ${e.message}`);
+                console.warn(`WhatsApp: cannot connect to app: ${e.message}`);
         }
         this._refresh();
     }
@@ -339,7 +339,7 @@ export default class WhatsGnomeExtension extends Extension {
         try {
             Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE);
         } catch (e) {
-            Main.notifyError('WhatsGnome', `Could not start the app: ${e.message}`);
+            Main.notifyError('WhatsApp', `Could not start the app: ${e.message}`);
         }
     }
 
@@ -356,7 +356,7 @@ export default class WhatsGnomeExtension extends Extension {
         try {
             return await this._proxy[`${method}Async`](...args);
         } catch (e) {
-            console.warn(`WhatsGnome: ${method} failed: ${e.message}`);
+            console.warn(`WhatsApp: ${method} failed: ${e.message}`);
             return null;
         }
     }

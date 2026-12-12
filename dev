@@ -4,9 +4,9 @@
 # (gjs, GTK 4, libadwaita, WebKitGTK 6.0) and write files under ~/.local.
 set -euo pipefail
 cd "$(dirname "$0")"
-IMAGE=whatsgnome-dev
-UUID=whatsgnome@dmdamen.github.io
-APP_ID=io.github.WhatsGnome
+IMAGE=gnome-ext-whatsapp-dev
+UUID=gnome-whatsapp@dmdamen.github.io
+APP_ID=io.github.dmdamen.GnomeWhatsApp
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
 
 run() { podman run --rm --userns=keep-id -v "$PWD":/src:Z -w /src "$@"; }
@@ -16,10 +16,10 @@ desktop_entry() {
   cat <<EOD
 [Desktop Entry]
 Type=Application
-Name=WhatsGnome
+Name=WhatsApp
 Comment=WhatsApp Web for GNOME
 Exec=gjs -m $PWD/app/main.js %U
-Icon=$PWD/icons/whatsgnome.svg
+Icon=$PWD/icons/whatsapp.svg
 Terminal=false
 Categories=Network;InstantMessaging;Chat;
 StartupNotify=true
@@ -61,8 +61,8 @@ case "${1:-}" in
     gnome-extensions disable "$UUID" 2>/dev/null || true
     rm -f "$DATA/gnome-shell/extensions/$UUID" "$DATA/applications/$APP_ID.desktop" \
       "$DATA/dbus-1/services/$APP_ID.service" "$HOME/.config/autostart/$APP_ID.desktop"
-    echo "Removed. Login data stays in $DATA/whatsgnome (delete it to unlink the device)." ;;
-  run)         WHATSGNOME_DEBUG=1 exec gjs -m app/main.js "${@:2}" ;;
+    echo "Removed. Login data stays in $DATA/gnome-whatsapp (delete it to unlink the device)." ;;
+  run)         WHATSAPP_DEBUG=1 exec gjs -m app/main.js "${@:2}" ;;
   logs)        exec journalctl -f -o cat /usr/bin/gnome-shell ;;
   *) echo "usage: ./dev {build-image|test|coverage|check|pack|install [--autostart]|uninstall|run|logs}" >&2; exit 2 ;;
 esac

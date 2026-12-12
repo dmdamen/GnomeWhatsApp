@@ -1,13 +1,13 @@
-// Injected into web.whatsapp.com in an isolated script world ("whatsgnome"):
+// Injected into web.whatsapp.com in an isolated script world ("whatsapp"):
 // it shares the DOM with the page but not its JavaScript globals.
 //
 // Reports {type:'state'} and {type:'chats'} messages to the app and exposes
-// window.whatsgnome.{openChat,send} for the app to call.
+// window.whatsapp.{openChat,send} for the app to call.
 //
 // WhatsApp Web changes its markup regularly. All selectors live in SEL so a
-// breakage is a one-place fix. Inspect with WHATSGNOME_DEBUG=1 ./dev run.
+// breakage is a one-place fix. Inspect with WHATSAPP_DEBUG=1 ./dev run.
 (() => {
-    if (window.whatsgnome)
+    if (window.whatsapp)
         return;
 
     const SEL = {
@@ -26,9 +26,9 @@
 
     const post = msg => {
         try {
-            window.webkit.messageHandlers.whatsgnome.postMessage(JSON.stringify(msg));
+            window.webkit.messageHandlers.whatsapp.postMessage(JSON.stringify(msg));
         } catch (e) {
-            console.error('whatsgnome: postMessage failed', e);
+            console.error('whatsapp: postMessage failed', e);
         }
     };
 
@@ -168,7 +168,7 @@
         return fail(`send: composer not cleared; sendButton=${Boolean(btn)}`);
     }
 
-    window.whatsgnome = {openChat, send, refresh: () => { lastChats = null; report(); }};
+    window.whatsapp = {openChat, send, refresh: () => { lastChats = null; report(); }};
 
     new MutationObserver(schedule).observe(document.documentElement, {
         subtree: true, childList: true, characterData: true, attributes: true,

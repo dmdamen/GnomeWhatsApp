@@ -10,9 +10,9 @@ import {AvatarCache} from './avatars.js';
 import {isInternalUri, normalizeChats, parseUnreadFromTitle, sameChats} from './lib/parse.js';
 
 const URL = 'https://web.whatsapp.com/';
-const WORLD = 'whatsgnome';
-// WhatsApp Web refuses browsers it does not recognise. Override with WHATSGNOME_UA.
-const USER_AGENT = GLib.getenv('WHATSGNOME_UA') ||
+const WORLD = 'whatsapp';
+// WhatsApp Web refuses browsers it does not recognise. Override with WHATSAPP_UA.
+const USER_AGENT = GLib.getenv('WHATSAPP_UA') ||
     'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36';
 const MAX_CHATS = 10;
 
@@ -25,7 +25,7 @@ function readFile(path) {
 
 function dataDir(kind) {
     const base = kind === 'cache' ? GLib.get_user_cache_dir() : GLib.get_user_data_dir();
-    const dir = GLib.build_filenamev([base, 'whatsgnome']);
+    const dir = GLib.build_filenamev([base, 'gnome-whatsapp']);
     GLib.mkdir_with_parents(dir, 0o700);
     return dir;
 }
@@ -35,7 +35,7 @@ function openExternally(uri) {
         try {
             Gio.AppInfo.launch_default_for_uri_finish(res);
         } catch (e) {
-            console.warn(`whatsgnome: cannot open ${uri}: ${e.message}`);
+            console.warn(`whatsapp: cannot open ${uri}: ${e.message}`);
         }
     });
 }
@@ -70,7 +70,7 @@ export const WhatsAppWindow = GObject.registerClass({
             WebKit.UserContentInjectedFrames.TOP_FRAME, WebKit.UserScriptInjectionTime.END,
             WORLD, null, null));
 
-        const debug = Boolean(GLib.getenv('WHATSGNOME_DEBUG'));
+        const debug = Boolean(GLib.getenv('WHATSAPP_DEBUG'));
         const settings = new WebKit.Settings({
             user_agent: USER_AGENT,
             enable_developer_extras: debug,
@@ -166,7 +166,7 @@ export const WhatsAppWindow = GObject.registerClass({
         try {
             msg = JSON.parse(value.to_string());
         } catch (e) {
-            console.warn(`whatsgnome: bad bridge message: ${e.message}`);
+            console.warn(`whatsapp: bad bridge message: ${e.message}`);
             return;
         }
         if (msg.type === 'state') {
@@ -175,7 +175,7 @@ export const WhatsAppWindow = GObject.registerClass({
             this._scrapedChats = normalizeChats(msg.rows, MAX_CHATS);
             this._publishChats();
         } else if (msg.type === 'log') {
-            console.warn(`whatsgnome: ${msg.text}`);
+            console.warn(`whatsapp: ${msg.text}`);
         }
     }
 
@@ -220,7 +220,7 @@ export const WhatsAppWindow = GObject.registerClass({
             Object.entries(args).map(([k, v]) => [k, new GLib.Variant('s', v)])));
         const result = await new Promise((resolve, reject) => {
             this._web.call_async_javascript_function(
-                `return await window.whatsgnome.${fn}(${Object.keys(args).join(', ')});`,
+                `return await window.whatsapp.${fn}(${Object.keys(args).join(', ')});`,
                 -1, variant, WORLD, null, null, (w, res) => {
                     try {
                         resolve(w.call_async_javascript_function_finish(res));

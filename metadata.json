@@ -1,8 +1,8 @@
 {
-    "name": "WhatsGnome",
+    "name": "WhatsApp",
     "description": "WhatsApp in the top bar: unread badge, show/hide window, recent chats with quick reply. Needs the bundled companion app (see README).",
-    "uuid": "whatsgnome@dmdamen.github.io",
-    "url": "https://github.com/dmdamen/WhatsGnome",
+    "uuid": "gnome-whatsapp@dmdamen.github.io",
+    "url": "https://github.com/dmdamen/GnomeWhatsApp",
     "shell-version": ["47", "48", "49", "50", "51"],
     "version": 1
 }

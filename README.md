@@ -41,3 +41,7 @@ The chat list and quick reply work by scraping the page DOM. Every selector is i
 The notification sound is the `message-new-instant` event from your sound theme, played with libgsound. It follows Do Not Disturb, WhatsApp's *Sound Alerts* switch in Settings › Notifications, and the system alert sound setting.
 
 If WhatsApp says the browser is unsupported, set a newer Chrome user agent with `WHATSAPP_UA=...`.
+
+## License
+
+GPL-2.0-only. See [LICENSE](LICENSE).

@@ -9,7 +9,7 @@ UUID=gnome-whatsapp@dmdamen.github.io
 APP_ID=io.github.dmdamen.GnomeWhatsApp
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
 
-run() { podman run --rm --userns=keep-id -v "$PWD":/src:Z -w /src "$@"; }
+run() { podman run --rm --init --userns=keep-id -v "$PWD":/src:Z -w /src "$@"; }
 
 lint() { run "$IMAGE" /node_modules/.bin/eslint .; }
 
@@ -35,7 +35,9 @@ mutants() {
     elif (($#)); then
         local IFS=,; args=(--mutate "$*")
     fi
-    run "$IMAGE" /node_modules/.bin/stryker run stryker.config.json "${args[@]}"
+    # The checkout is the container's HOME: keep what a mutant writes to ~ or /tmp
+    # (a mutated path, say) inside the throwaway container instead.
+    run -e HOME=/tmp/home -e TMPDIR=/tmp "$IMAGE" /node_modules/.bin/stryker run stryker.config.json "${args[@]}"
 }
 
 need_image() { [ -n "$(podman images -q "$IMAGE")" ] || podman build -t "$IMAGE" -f Containerfile .; }

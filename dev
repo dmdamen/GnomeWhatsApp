@@ -95,5 +95,10 @@ case "${1:-}" in
   lint)        need_image; lint ;;
   mutants)     need_image; shift; mutants "$@" ;;
   check)       need_image; lint && "$0" coverage && "$0" imports && mutants --diff ;;
-  *) echo "usage: ./dev {build-image|test|coverage|lint|mutants [--diff|FILE...]|check|imports|pack|install [--autostart]|uninstall|run|logs}" >&2; exit 2 ;;
+  smoke)
+    # Headless GNOME Shell in a container, with the extension enabled.
+    need_image
+    [ -n "$(podman images -q gnome-ext-whatsapp-shell)" ] || podman build -t gnome-ext-whatsapp-shell -f Containerfile.shell .
+    podman run --rm -v "$PWD":/src:Z,ro -e SMOKE_WAIT gnome-ext-whatsapp-shell test/headless-shell.sh test/smoke.sh ;;
+  *) echo "usage: ./dev {build-image|test|coverage|lint|mutants [--diff|FILE...]|check|imports|smoke|pack|install [--autostart]|uninstall|run|logs}" >&2; exit 2 ;;
 esac

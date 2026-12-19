@@ -241,11 +241,12 @@ class Indicator extends PanelMenu.Button {
         item.menu.addMenuItem(reply);
         item.menu.addAction('Open chat', () => this._ext.call('OpenChat', chat.name));
         item.menu.connect('open-state-changed', (_m, open) => {
-            if (open)
+            if (open) {
                 GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
                     reply.entry.grab_key_focus();
                     return GLib.SOURCE_REMOVE;
                 });
+            }
         });
         return item;
     }

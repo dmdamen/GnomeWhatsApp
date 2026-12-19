@@ -29,7 +29,10 @@ All build and test tooling runs in podman. Nothing is installed on the host.
 |---|---|
 | `./dev test` | unit tests (`lib/`, `app/lib/`) |
 | `./dev coverage` | tests with a coverage gate (95%) |
-| `./dev check` | loads the app's GTK/WebKit modules headless to catch import and class errors |
+| `./dev imports` | loads the app's GTK/WebKit modules headless to catch import and class errors |
+| `./dev lint` | ESLint (GNOME Shell code style) |
+| `./dev mutants` | mutation testing of `lib/` and `app/lib/` (Stryker); `--diff` for changes since HEAD |
+| `./dev check` | lint + coverage + imports + mutants `--diff`: run before every commit |
 | `./dev run` | runs the app in the foreground with the web inspector (Ctrl+Shift+I) |
 | `./dev logs` | follows GNOME Shell's log |
 | `./dev pack` | builds a zip |

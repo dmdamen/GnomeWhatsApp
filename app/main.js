@@ -13,7 +13,9 @@ import {newMessages} from './lib/parse.js';
 let GSound = null;
 try {
     GSound = (await import('gi://GSound')).default;
-} catch {}
+} catch {
+    // Not installed: notifications stay silent.
+}
 
 const SOUND_EVENT = 'message-new-instant'; // from the user's sound theme
 const SOUND_MIN_INTERVAL_US = 2 * GLib.USEC_PER_SEC; // one sound per burst

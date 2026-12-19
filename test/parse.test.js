@@ -6,12 +6,17 @@ describe('parseUnreadFromTitle', () => {
     it('is 0 without a prefix', () => expect(parseUnreadFromTitle('WhatsApp')).toBe(0));
     it('handles null', () => expect(parseUnreadFromTitle(null)).toBe(0));
     it('ignores numbers elsewhere', () => expect(parseUnreadFromTitle('WhatsApp (3)')).toBe(0));
+    it('allows leading spaces only', () => {
+        expect(parseUnreadFromTitle('  (3) WhatsApp')).toBe(3);
+        expect(parseUnreadFromTitle('x(3) WhatsApp')).toBe(0);
+    });
 });
 
 describe('parseUnreadBadge', () => {
     it('reads aria labels', () => expect(parseUnreadBadge('3 unread messages')).toBe(3));
     it('reads localised labels', () => expect(parseUnreadBadge('5 ongelezen berichten')).toBe(5));
     it('reads bare text', () => expect(parseUnreadBadge(' 7 ')).toBe(7));
+    it('reads every digit', () => expect(parseUnreadBadge('12 unread messages')).toBe(12));
     it('counts a numberless badge as 1', () => expect(parseUnreadBadge('Unread')).toBe(1));
     it('is 0 for missing badges', () => {
         expect(parseUnreadBadge(null)).toBe(0);
@@ -40,8 +45,15 @@ describe('normalizeChats', () => {
         expect(a.avatarUrl).toBe(cdn);
         expect(b.avatarUrl).toBe('');
     });
-    it('strips direction marks and collapses whitespace', () =>
-        expect(normalizeChats([row('‪Mom‬', 0, {preview: 'a \n  b'})])[0].preview).toBe('a b'));
+    it('strips direction marks and collapses whitespace', () => {
+        const [c] = normalizeChats([row('\u202aMom\u202c', 0, {preview: '  a \n  b  '})]);
+        expect(c.name).toBe('Mom');
+        expect(c.preview).toBe('a b');
+    });
+    it('keeps previews of exactly the maximum length', () => {
+        const p = 'x'.repeat(MAX_PREVIEW);
+        expect(normalizeChats([row('A', 0, {preview: p})])[0].preview).toBe(p);
+    });
     it('truncates long previews', () => {
         const p = normalizeChats([row('A', 0, {preview: 'x'.repeat(500)})])[0].preview;
         expect(p.length).toBe(MAX_PREVIEW);
@@ -50,6 +62,7 @@ describe('normalizeChats', () => {
     it('tolerates garbage', () => {
         expect(normalizeChats(null)).toEqual([]);
         expect(normalizeChats([null, 5, {}])).toEqual([]);
+        expect(normalizeChats([row('B', 2), null, row('A', 1), null]).map(c => c.name)).toEqual(['A', 'B']);
     });
 });
 
@@ -70,9 +83,18 @@ describe('isInternalUri', () => {
     });
     it('rejects other sites', () => {
         expect(isInternalUri('https://example.com/')).toBeFalsy();
-        expect(isInternalUri('https://web.whatsapp.com.evil.com/')).toBeFalsy();
+        expect(isInternalUri('https://web.whatsapp.com.evil.example/')).toBeFalsy();
         expect(isInternalUri('https://evilwhatsapp.net/')).toBeFalsy();
-        expect(isInternalUri('https://user@evil.com/web.whatsapp.com')).toBeFalsy();
+        expect(isInternalUri('https://user@evil.example/web.whatsapp.com')).toBeFalsy();
+    });
+    it('accepts a port and a bare host', () => {
+        expect(isInternalUri('https://web.whatsapp.com:443/')).toBeTruthy();
+        expect(isInternalUri('https://web.whatsapp.com')).toBeTruthy();
+    });
+    it('only trusts blob and data at the start', () => {
+        expect(isInternalUri('https://evil.example/?x=data:')).toBeFalsy();
+        expect(isInternalUri('xhttps://web.whatsapp.com/')).toBeFalsy();
+        expect(isInternalUri('https://web.whatsapp.com.evil.example')).toBeFalsy();
     });
     it('rejects plain http and junk', () => {
         expect(isInternalUri('http://web.whatsapp.com/')).toBeFalsy();
@@ -92,6 +114,8 @@ describe('newMessages', () => {
         expect(newMessages([chat('A', 0)], [chat('C', 1), chat('A', 0)]).map(c => c.name)).toEqual(['C']));
     it('skips muted chats', () =>
         expect(newMessages([chat('A', 0)], [chat('A', 4, true)])).toEqual([]));
+    it('ignores chats whose count stayed the same', () =>
+        expect(newMessages([chat('A', 2)], [chat('A', 2)])).toEqual([]));
     it('ignores chats being read', () =>
         expect(newMessages([chat('A', 2)], [chat('A', 0)])).toEqual([]));
     it('handles a bad list', () =>
@@ -108,6 +132,11 @@ describe('avatarKey', () => {
         expect(avatarKey('https://whatsapp.net.evil.example/v/1.jpg')).toBe(null);
         expect(avatarKey('http://pps.whatsapp.net/v/1.jpg')).toBe(null);
         expect(avatarKey('data:image/gif;base64,R0lG')).toBe(null);
+        expect(avatarKey('xhttps://pps.whatsapp.net/v/1.jpg')).toBe(null);
+    });
+    it('accepts the bare whatsapp.net host and a port', () => {
+        expect(avatarKey('https://whatsapp.net/v/1.jpg')).toBe('/v/1.jpg');
+        expect(avatarKey('https://pps.whatsapp.net:443/v/1.jpg')).toBe('/v/1.jpg');
     });
     it('rejects empty paths and junk', () => {
         expect(avatarKey('https://pps.whatsapp.net/')).toBe(null);

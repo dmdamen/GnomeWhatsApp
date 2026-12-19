@@ -5,7 +5,7 @@ export const MAX_PREVIEW = 120;
 
 // WhatsApp Web sets the document title to "(3) WhatsApp" when there are unread chats.
 export function parseUnreadFromTitle(title) {
-    const m = /^\s*\((\d+)\)/.exec(title ?? '');
+    const m = /^\s*\((\d+)\)/.exec(title); // null and undefined don't match
     return m ? Number(m[1]) : 0;
 }
 
@@ -64,7 +64,7 @@ export function normalizeChats(rows, limit = 10) {
 // key, or null for anything that isn't an https whatsapp.net URL (such as the
 // 1×1 placeholder GIF shown while a photo loads).
 export function avatarKey(url) {
-    const m = /^https:\/\/([^/?#:@]+)(?::\d+)?(\/[^?#]*)/i.exec(String(url ?? ''));
+    const m = /^https:\/\/([^/?#:@]+)(?::\d+)?(\/[^?#]*)/i.exec(url); // null and undefined don't match
     if (!m || !/(^|\.)whatsapp\.net$/i.test(m[1]) || m[2] === '/')
         return null;
     return m[2];
@@ -77,7 +77,7 @@ export function sameChats(a, b) {
 // Only keep the page's own origin in the WebView; everything else is a link
 // the user clicked and belongs in their browser.
 export function isInternalUri(uri) {
-    const s = String(uri ?? '');
+    const s = String(uri);
     if (s === 'about:blank' || /^(blob|data):/i.test(s))
         return true;
     const m = /^https:\/\/([^/?#:@]+)(?::\d+)?(?:[/?#]|$)/i.exec(s);
